@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════
+   Astrit Mustafa — Portfolio
+   MUI + Tailwind coexistence
+   Color: #586643 (accent)
+   Fonts: Outfit / DM Sans / JetBrains Mono
+   ═══════════════════════════════════════════════ */
+
+/* ── CSS Layer priority: Tailwind utilities win over MUI ── */
+@layer base, mui, components, utilities;
+
+/* ── CSS Variables ── */
+:root {
+  --accent: #586643;
+  --accent-light: #6B7D52;
+  --accent-dark: #455234;
+  --accent-bg: #f4f6f0;
+  --accent-border: #cdd7bc;
+  --dark: #0F1410;
+  --dark-card: #1A1F1A;
+  --dark-border: #2D332D;
+  --text-primary: #1A1A1A;
+  --text-secondary: #6B7280;
+  --text-tertiary: #9CA3AF;
+  --border: #E5E7EB;
+  --surface: #FAFAFA;
+  --font-heading: "Outfit", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+/* ── Reset (complements MUI CssBaseline) ── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ── Base ── */
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--surface);
+  color: var(--text-primary);
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* ── Selection ── */
+::selection {
+  background-color: var(--accent);
+  color: #fff;
+}
+
+/* ── Scrollbar (Chrome/Safari) ── */
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-light);
+}
+
+/* ── Scrollbar (Firefox) ── */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) transparent;
+}
+
+/* ── Focus ── */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ── Images ── */
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* ── Links ── */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ── MUI + Tailwind conflict resolution ── */
+
+/* Prevent MUI from adding unwanted margins on typography */
+.MuiTypography-root {
+  margin: 0;
+}
+
+/* Ensure MUI Paper/Card backgrounds don't conflict */
+.MuiPaper-root {
+  background-image: none !important;
+}
+
+/* Fix MUI Drawer z-index to work with our navbar */
+.MuiDrawer-root {
+  z-index: 1200 !important;
+}
+.MuiBackdrop-root {
+  z-index: 1199 !important;
+}
+
+/* MUI Accordion animation smoothing */
+.MuiAccordion-root {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+.MuiCollapse-root {
+  transition-duration: 300ms !important;
+}
+
+/* MUI Chip clickable cursor */
+.MuiChip-clickable {
+  cursor: pointer;
+}
+
+/* Fix MUI button text in dark sections */
+.dark-section .MuiButton-outlined {
+  border-color: rgba(255,255,255,0.3);
+  color: #fff;
+}
+.dark-section .MuiButton-outlined:hover {
+  border-color: #fff;
+  background-color: rgba(255,255,255,0.1);
+}
+
+/* ── Utility classes (used across components) ── */
+
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.012;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.grid-pattern {
+  background-image:
+    linear-gradient(rgba(88,102,67,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(88,102,67,0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.dots-pattern {
+  background-image: radial-gradient(rgba(88,102,67,0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  body {
+    font-size: 15px;
+  }
+
+  /* Tighter padding on mobile */
+  .section-padding {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* ── Print styles (for CV download context) ── */
+@media print {
+  .noise-overlay,
+  nav,
+  footer {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+}
