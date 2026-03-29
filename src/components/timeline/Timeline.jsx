@@ -90,7 +90,7 @@ export default function Timeline() {
     <Box
       component="section"
       id="timeline"
-      sx={{ py: { xs: 8, md: 10 }, backgroundColor: "#fff" }}
+      sx={{ py: { xs: 8, md: 10 }, backgroundColor: "#FAFAFA" }}
     >
       <Container maxWidth="lg">
         {/* ── Header ── */}

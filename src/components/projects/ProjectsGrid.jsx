@@ -12,7 +12,7 @@ export default function ProjectsGrid() {
     <Box
       component="section"
       id="projects"
-      sx={{ py: { xs: 8, md: 10 }, backgroundColor: "#FAFAFA" }}
+      sx={{ py: { xs: 8, md: 10 }, backgroundColor: "#fff" }}
     >
       <Container maxWidth="lg">
         {/* ── Header ── */}

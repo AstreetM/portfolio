@@ -7,7 +7,6 @@
    Fonts: Outfit / DM Sans / JetBrains Mono
    ═══════════════════════════════════════════════ */
 
-/* ── CSS Layer priority: Tailwind utilities win over MUI ── */
 @layer base, mui, components, utilities;
 
 /* ── CSS Variables ── */
@@ -28,9 +27,15 @@
   --font-heading: "Outfit", sans-serif;
   --font-body: "DM Sans", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
+  /* Depth system */
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.02);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+  --shadow-section: 0 -1px 0 rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.8);
 }
 
-/* ── Reset (complements MUI CssBaseline) ── */
+/* ── Reset ── */
 *, *::before, *::after {
   margin: 0;
   padding: 0;
@@ -48,7 +53,7 @@ html {
 
 body {
   font-family: var(--font-body);
-  background-color: var(--surface);
+  background-color: #fff;
   color: var(--text-primary);
   line-height: 1.7;
   overflow-x: hidden;
@@ -113,19 +118,65 @@ a {
   text-decoration: none;
 }
 
-/* ── MUI + Tailwind conflict resolution ── */
+/* ═══════════════════════════════════════════════
+   DEPTH & SEPARATION SYSTEM
+   ═══════════════════════════════════════════════ */
 
-/* Prevent MUI from adding unwanted margins on typography */
+/* Section visual separator — gradient line between sections */
+.section-separator {
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(88,102,67,0.12) 20%,
+    rgba(88,102,67,0.12) 80%,
+    transparent 100%
+  );
+  margin: 0 auto;
+  max-width: 80%;
+}
+
+/* Alternate section backgrounds with subtle top shadow */
+.section-light {
+  background-color: #fff;
+  box-shadow: inset 0 1px 0 rgba(0,0,0,0.03);
+}
+
+.section-tinted {
+  background-color: #FAFAFA;
+  box-shadow: inset 0 1px 0 rgba(0,0,0,0.03);
+}
+
+/* Default card depth — always visible, not just on hover */
+.MuiCard-root {
+  box-shadow: var(--shadow-xs) !important;
+  transition: box-shadow 0.3s ease, transform 0.3s ease, border-color 0.3s ease, background-color 0.3s ease !important;
+}
+
+.MuiCard-root:hover {
+  box-shadow: var(--shadow-md) !important;
+}
+
+/* Paper elements get a subtle lift */
+.MuiPaper-outlined {
+  box-shadow: var(--shadow-xs) !important;
+}
+
+.MuiPaper-outlined:hover {
+  box-shadow: var(--shadow-sm) !important;
+}
+
+/* ═══════════════════════════════════════════════
+   MUI + TAILWIND CONFLICT RESOLUTION
+   ═══════════════════════════════════════════════ */
+
 .MuiTypography-root {
   margin: 0;
 }
 
-/* Ensure MUI Paper/Card backgrounds don't conflict */
 .MuiPaper-root {
   background-image: none !important;
 }
 
-/* Fix MUI Drawer z-index to work with our navbar */
 .MuiDrawer-root {
   z-index: 1200 !important;
 }
@@ -133,30 +184,25 @@ a {
   z-index: 1199 !important;
 }
 
-/* MUI Accordion animation smoothing */
 .MuiAccordion-root {
+  box-shadow: var(--shadow-xs) !important;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
+.MuiAccordion-root:hover {
+  box-shadow: var(--shadow-sm) !important;
+}
+
 .MuiCollapse-root {
   transition-duration: 300ms !important;
 }
 
-/* MUI Chip clickable cursor */
 .MuiChip-clickable {
   cursor: pointer;
 }
 
-/* Fix MUI button text in dark sections */
-.dark-section .MuiButton-outlined {
-  border-color: rgba(255,255,255,0.3);
-  color: #fff;
-}
-.dark-section .MuiButton-outlined:hover {
-  border-color: #fff;
-  background-color: rgba(255,255,255,0.1);
-}
-
-/* ── Utility classes (used across components) ── */
+/* ═══════════════════════════════════════════════
+   UTILITY CLASSES
+   ═══════════════════════════════════════════════ */
 
 .noise-overlay {
   position: fixed;
@@ -184,15 +230,13 @@ a {
   body {
     font-size: 15px;
   }
-
-  /* Tighter padding on mobile */
   .section-padding {
     padding-left: 16px;
     padding-right: 16px;
   }
 }
 
-/* ── Print styles (for CV download context) ── */
+/* ── Print ── */
 @media print {
   .noise-overlay,
   nav,
