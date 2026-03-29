@@ -8,7 +8,7 @@ import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 import WorkOutlineIcon from "@mui/icons-material/WorkOutline";
 import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
 import useIsMobile from "../../hooks/useIsMobile";
-import TimelineCard from "./TimelineCard";
+import TimelineCard from "./Timelinecard";
 import { accent, accentBg, accentBorder } from "../../theme/muiTheme";
 
 const categories = [
