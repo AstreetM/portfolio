@@ -1,45 +1,67 @@
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import useIsMobile from "../../hooks/useIsMobile";
+
 export default function NavLogo({ onClick }) {
+  const isMobile = useIsMobile();
+
   return (
-    <button
+    <Box
+      component="button"
       onClick={onClick}
-      style={{
+      sx={{
         display: "flex",
         alignItems: "center",
-        gap: "10px",
+        gap: 1,
         background: "none",
         border: "none",
         cursor: "pointer",
-        padding: 0,
+        p: 0,
+        textDecoration: "none",
+        "&:hover .nav-logo-icon": {
+          transform: "scale(1.08)",
+        },
       }}
-      className="group"
     >
-      <div
-        style={{
-          width: "34px",
-          height: "34px",
+      {/* Icon */}
+      <Box
+        className="nav-logo-icon"
+        sx={{
+          width: 30,
+          height: 30,
           borderRadius: "8px",
-          backgroundColor: "#586643",
+          backgroundColor: "primary.main",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           color: "#fff",
           fontFamily: "'Outfit', sans-serif",
           fontWeight: 700,
-          fontSize: "13px",
+          fontSize: "11px",
           transition: "transform 0.2s",
+          flexShrink: 0,
         }}
-        className="group-hover:scale-110"
       >
         AM
-      </div>
-      <div className="hidden sm:flex flex-col items-start" style={{ lineHeight: 1.2 }}>
-        <span style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 600, fontSize: "14px", color: "#1A1A1A" }}>
-          Astrit Mustafa
-        </span>
-        <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "10px", color: "#586643", letterSpacing: "0.05em" }}>
-          data engineer
-        </span>
-      </div>
-    </button>
+      </Box>
+
+      {/* Text — hidden on mobile */}
+      {!isMobile && (
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+          <Typography
+            sx={{
+              fontFamily: "'Outfit', sans-serif",
+              fontWeight: 600,
+              fontSize: "13px",
+              color: "text.primary",
+              lineHeight: 1,
+              whiteSpace: "nowrap",
+            }}
+          >
+            Astrit Mustafa
+          </Typography>
+        </Box>
+      )}
+    </Box>
   );
 }

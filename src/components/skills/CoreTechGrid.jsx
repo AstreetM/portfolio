@@ -1,26 +1,27 @@
-import { useState } from "react";
+import { useRef } from "react";
 import { motion } from "framer-motion";
 import Box from "@mui/material/Box";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
 import Typography from "@mui/material/Typography";
-import Paper from "@mui/material/Paper";
-import Tabs from "@mui/material/Tabs";
-import Tab from "@mui/material/Tab";
 import Chip from "@mui/material/Chip";
+import IconButton from "@mui/material/IconButton";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import useIsMobile from "../../hooks/useIsMobile";
 import { coreTech } from "../../data/skills";
-import { accent, dark, darkCard, darkBorder } from "../../theme/muiTheme";
-
-const categories = ["Tous", ...new Set(coreTech.map((t) => t.category))];
+import { accent, accentBg, accentBorder } from "../../theme/muiTheme";
 
 export default function CoreTechGrid() {
-  const [activeTab, setActiveTab] = useState(0);
+  const scrollRef = useRef(null);
   const isMobile = useIsMobile();
 
-  const filtered =
-    activeTab === 0
-      ? coreTech
-      : coreTech.filter((t) => t.category === categories[activeTab]);
+  const scroll = (direction) => {
+    if (!scrollRef.current) return;
+    const amount = direction === "left" ? -200 : 200;
+    scrollRef.current.scrollBy({ left: amount, behavior: "smooth" });
+  };
 
   return (
     <motion.div
@@ -29,166 +30,153 @@ export default function CoreTechGrid() {
       viewport={{ once: true }}
       transition={{ duration: 0.5 }}
     >
-      {/* Section label */}
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2.5 }}>
-        <Box sx={{ width: 24, height: "1px", backgroundColor: "primary.main" }} />
-        <Typography variant="subtitle2" color="primary" sx={{ fontSize: "11px" }}>
-          Vue d'ensemble
-        </Typography>
+      {/* Header row with arrows */}
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+          <Box sx={{ width: 24, height: "1px", backgroundColor: "primary.main" }} />
+          <Typography variant="subtitle2" color="primary" sx={{ fontSize: "11px" }}>
+            Stack technique
+          </Typography>
+        </Box>
+
+        {/* Navigation arrows */}
+        <Box sx={{ display: "flex", gap: 0.5 }}>
+          <IconButton
+            onClick={() => scroll("left")}
+            size="small"
+            sx={{
+              width: 32,
+              height: 32,
+              border: "1px solid",
+              borderColor: "divider",
+              borderRadius: "8px",
+              color: "text.secondary",
+              "&:hover": {
+                borderColor: accent,
+                color: accent,
+                backgroundColor: accentBg,
+              },
+            }}
+          >
+            <ChevronLeftIcon sx={{ fontSize: 16 }} />
+          </IconButton>
+          <IconButton
+            onClick={() => scroll("right")}
+            size="small"
+            sx={{
+              width: 32,
+              height: 32,
+              border: "1px solid",
+              borderColor: "divider",
+              borderRadius: "8px",
+              color: "text.secondary",
+              "&:hover": {
+                borderColor: accent,
+                color: accent,
+                backgroundColor: accentBg,
+              },
+            }}
+          >
+            <ChevronRightIcon sx={{ fontSize: 16 }} />
+          </IconButton>
+        </Box>
       </Box>
 
-      {/* Dark container */}
-      <Paper
-        elevation={0}
+      {/* Carousel container */}
+      <Box
+        ref={scrollRef}
         sx={{
-          backgroundColor: dark,
-          borderRadius: "16px",
-          overflow: "hidden",
-          border: `1px solid ${darkBorder}`,
+          display: "flex",
+          gap: 1.5,
+          overflowX: "auto",
+          pb: 1,
+          scrollSnapType: "x mandatory",
+          scrollBehavior: "smooth",
+          "&::-webkit-scrollbar": { display: "none" },
+          scrollbarWidth: "none",
         }}
       >
-        {/* Category tabs */}
-        <Box sx={{ borderBottom: `1px solid ${darkBorder}`, px: 2, pt: 0.5 }}>
-          <Tabs
-            value={activeTab}
-            onChange={(_, val) => setActiveTab(val)}
-            variant="scrollable"
-            scrollButtons="auto"
-            sx={{
-              minHeight: 36,
-              "& .MuiTabs-indicator": {
-                backgroundColor: accent,
-                height: "2px",
-              },
-              "& .MuiTabs-scrollButtons": {
-                color: "#6B7280",
-              },
-              "& .MuiTab-root": {
-                color: "#6B7280",
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: "11px",
-                fontWeight: 500,
-                textTransform: "none",
-                minHeight: 36,
-                px: 1.5,
-                py: 0.5,
-                transition: "color 0.2s",
-                "&.Mui-selected": {
-                  color: accent,
-                  fontWeight: 600,
-                },
+        {coreTech.map((tech, i) => (
+          <motion.div
+            key={tech.name}
+            initial={{ opacity: 0, scale: 0.95 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: i * 0.04, duration: 0.3 }}
+            style={{
+              minWidth: isMobile ? "140px" : "160px",
+              scrollSnapAlign: "start",
+              flex: "0 0 auto",
+            }}
+          >
+            <Card
+              variant="outlined"
+              sx={{
+                borderRadius: "12px",
+                backgroundColor: "#fff",
+                height: "100%",
+                transition: "all 0.25s ease",
+                borderLeft: "3px solid transparent",
                 "&:hover": {
-                  color: "#fff",
+                  borderLeftColor: accent,
+                  boxShadow: "0 4px 16px rgba(88,102,67,0.06)",
+                  "& .tech-icon": {
+                    backgroundColor: accent,
+                    color: "#fff",
+                    borderColor: accent,
+                  },
                 },
-              },
-            }}
-          >
-            {categories.map((cat) => (
-              <Tab key={cat} label={cat} disableRipple />
-            ))}
-          </Tabs>
-        </Box>
-
-        {/* Tech grid */}
-        <Box sx={{ p: { xs: 2, md: 3 } }}>
-          <Box
-            sx={{
-              display: isMobile ? "flex" : "grid",
-              gridTemplateColumns: `repeat(${Math.min(filtered.length, 5)}, 1fr)`,
-              gap: 1.5,
-              overflowX: isMobile ? "auto" : "visible",
-              pb: isMobile ? 1 : 0,
-              scrollSnapType: isMobile ? "x mandatory" : "none",
-              "&::-webkit-scrollbar": { display: "none" },
-              scrollbarWidth: "none",
-            }}
-          >
-            {filtered.map((tech, i) => (
-              <motion.div
-                key={tech.name}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.04, duration: 0.3 }}
-                style={{
-                  minWidth: isMobile ? "130px" : "auto",
-                  scrollSnapAlign: "start",
-                  flex: isMobile ? "0 0 auto" : "1",
-                }}
-              >
-                <Paper
-                  elevation={0}
+              }}
+            >
+              <CardContent sx={{ p: 2.5, "&:last-child": { pb: 2.5 } }}>
+                {/* Category label */}
+                <Typography
+                  variant="caption"
                   sx={{
-                    p: 2,
-                    borderRadius: "10px",
-                    border: `1px solid ${darkBorder}`,
-                    backgroundColor: darkCard,
-                    textAlign: "center",
-                    transition: "all 0.25s ease",
-                    cursor: "default",
-                    height: "100%",
-                    "&:hover": {
-                      borderColor: accent,
-                      transform: "translateY(-2px)",
-                      boxShadow: `0 4px 12px rgba(88,102,67,0.15)`,
-                    },
+                    color: "text.disabled",
+                    fontSize: "9px",
+                    fontFamily: "'JetBrains Mono', monospace",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.05em",
+                    display: "block",
+                    mb: 1.5,
                   }}
                 >
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontSize: "13px",
-                      color: "#fff",
-                      mb: 0.5,
-                    }}
-                  >
-                    {tech.name}
-                  </Typography>
+                  {tech.category}
+                </Typography>
 
-                  <Typography
-                    variant="overline"
-                    sx={{
-                      color: "#6B7280",
-                      fontSize: "10px",
-                      display: "block",
-                      mb: 0.8,
-                      lineHeight: 1.2,
-                    }}
-                  >
-                    {tech.category}
-                  </Typography>
+                {/* Tech name */}
+                <Typography
+                  sx={{
+                    fontWeight: 600,
+                    fontSize: "0.92rem",
+                    color: "text.primary",
+                    mb: 1.5,
+                  }}
+                >
+                  {tech.name}
+                </Typography>
 
-                  <Chip
-                    icon={
-                      <CheckCircleOutlineIcon
-                        sx={{ fontSize: 12, color: "inherit !important" }}
-                      />
-                    }
-                    label={tech.strength}
-                    size="small"
-                    sx={{
-                      height: 20,
-                      fontSize: "10px",
-                      fontFamily: "'JetBrains Mono', monospace",
-                      fontWeight: 500,
-                      backgroundColor:
-                        tech.strength === "principal"
-                          ? "rgba(88,102,67,0.2)"
-                          : "rgba(107,114,128,0.15)",
-                      color:
-                        tech.strength === "principal" ? accent : "#9CA3AF",
-                      border: "none",
-                      "& .MuiChip-icon": {
-                        ml: "4px",
-                        mr: "-2px",
-                      },
-                    }}
-                  />
-                </Paper>
-              </motion.div>
-            ))}
-          </Box>
-        </Box>
-      </Paper>
+                {/* Strength badge */}
+                <Chip
+                  icon={<CheckCircleOutlineIcon sx={{ fontSize: 11, color: "inherit !important" }} />}
+                  label={tech.strength}
+                  size="small"
+                  sx={{
+                    height: 22,
+                    fontSize: "10px",
+                    fontFamily: "'JetBrains Mono', monospace",
+                    backgroundColor: tech.strength === "principal" ? accentBg : "#F3F4F6",
+                    color: tech.strength === "principal" ? accent : "text.disabled",
+                    border: `1px solid ${tech.strength === "principal" ? accentBorder : "#E5E7EB"}`,
+                    "& .MuiChip-icon": { ml: "4px", mr: "-2px" },
+                  }}
+                />
+              </CardContent>
+            </Card>
+          </motion.div>
+        ))}
+      </Box>
     </motion.div>
   );
 }

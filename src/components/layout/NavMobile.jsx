@@ -1,156 +1,140 @@
-import { X, FileDown, Terminal } from "lucide-react";
+import Box from "@mui/material/Box";
 import Drawer from "@mui/material/Drawer";
+import Typography from "@mui/material/Typography";
+import Button from "@mui/material/Button";
+import Divider from "@mui/material/Divider";
+import IconButton from "@mui/material/IconButton";
+import CloseIcon from "@mui/icons-material/Close";
+import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import { personal } from "../../data/personal";
+import { accent, accentBg, accentBorder } from "../../theme/muiTheme";
 
 export default function NavMobile({ open, onClose, navLinks, activeSection, isHome, onNavClick }) {
   return (
     <Drawer
-      anchor="right"
+      anchor="top"
       open={open}
       onClose={onClose}
       sx={{
+        zIndex: 1099,
         "& .MuiDrawer-paper": {
-          width: "min(320px, 85vw)",
-          bgcolor: "#fff",
-          boxShadow: "-8px 0 30px rgba(0,0,0,0.1)",
+          mt: "72px",
+          mx: 2,
+          borderRadius: "16px",
+          backgroundColor: "#fff",
+          boxShadow: "0 8px 32px rgba(0,0,0,0.12)",
+          border: "1px solid rgba(88,102,67,0.08)",
+          maxHeight: "calc(100vh - 96px)",
+          overflow: "auto",
         },
         "& .MuiBackdrop-root": {
-          bgcolor: "rgba(0,0,0,0.3)",
+          backgroundColor: "rgba(0,0,0,0.15)",
           backdropFilter: "blur(4px)",
         },
       }}
     >
-      {/* Header */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "16px 24px",
-          borderBottom: "1px solid #E5E7EB",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <div
-            style={{
-              width: "32px",
-              height: "32px",
-              borderRadius: "8px",
-              backgroundColor: "#586643",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#fff",
-              fontFamily: "'Outfit', sans-serif",
-              fontWeight: 700,
-              fontSize: "12px",
-            }}
-          >
-            AM
-          </div>
-          <span style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 600, fontSize: "14px", color: "#1A1A1A" }}>
-            Menu
-          </span>
-        </div>
-        <button
+      {/* Close button */}
+      <Box sx={{ display: "flex", justifyContent: "flex-end", p: 1.5, pb: 0 }}>
+        <IconButton
           onClick={onClose}
-          style={{
-            padding: "6px",
-            color: "#6B7280",
-            background: "none",
-            border: "none",
-            cursor: "pointer",
-            borderRadius: "6px",
+          size="small"
+          sx={{
+            color: "text.secondary",
+            border: "1px solid",
+            borderColor: "divider",
+            borderRadius: "8px",
+            width: 32,
+            height: 32,
+            "&:hover": {
+              color: "primary.main",
+              borderColor: "primary.main",
+            },
           }}
         >
-          <X size={20} />
-        </button>
-      </div>
+          <CloseIcon sx={{ fontSize: 16 }} />
+        </IconButton>
+      </Box>
 
       {/* Links */}
-      <div style={{ padding: "16px", flex: 1, overflowY: "auto" }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-          {navLinks.map((link, i) => {
-            const isActive = isHome && activeSection === link.href.replace("#", "");
-            return (
-              <button
-                key={link.href}
-                onClick={() => onNavClick(link.href)}
-                style={{
-                  textAlign: "left",
-                  padding: "12px 16px",
-                  fontSize: "15px",
-                  fontFamily: "'Outfit', sans-serif",
-                  fontWeight: isActive ? 600 : 400,
-                  borderRadius: "10px",
-                  border: "none",
-                  cursor: "pointer",
-                  transition: "all 0.2s",
-                  backgroundColor: isActive ? "#f4f6f0" : "transparent",
-                  color: isActive ? "#586643" : "#374151",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "12px",
-                }}
-              >
-                <span
-                  style={{
-                    fontFamily: "'JetBrains Mono', monospace",
-                    fontSize: "10px",
-                    color: "#9CA3AF",
-                    minWidth: "20px",
-                  }}
-                >
-                  0{i + 1}
-                </span>
-                {link.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <Box sx={{ px: 2, py: 1 }}>
+        {navLinks.map((link) => {
+          const isActive = isHome && activeSection === link.href.replace("#", "");
+          return (
+            <Box
+              key={link.href}
+              component="button"
+              onClick={() => onNavClick(link.href)}
+              sx={{
+                display: "block",
+                width: "100%",
+                textAlign: "left",
+                py: 1.8,
+                px: 1.5,
+                fontSize: "15px",
+                fontFamily: "'Outfit', sans-serif",
+                fontWeight: isActive ? 600 : 400,
+                borderRadius: "10px",
+                border: "none",
+                cursor: "pointer",
+                transition: "all 0.2s",
+                backgroundColor: isActive ? accentBg : "transparent",
+                color: isActive ? accent : "#374151",
+                borderBottom: "1px solid #F3F4F6",
+                "&:last-of-type": {
+                  borderBottom: "none",
+                },
+                "&:hover": {
+                  backgroundColor: isActive ? accentBg : "#FAFAFA",
+                },
+              }}
+            >
+              {link.label}
+            </Box>
+          );
+        })}
+      </Box>
 
-      {/* Footer */}
-      <div style={{ padding: "16px 24px", borderTop: "1px solid #E5E7EB" }}>
-        <a
+      <Divider sx={{ mx: 2 }} />
+
+      {/* CTAs */}
+      <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 1.5 }}>
+        <Button
+          variant="contained"
+          color="primary"
+          fullWidth
+          href={`mailto:${personal.email}`}
+          sx={{
+            borderRadius: "10px",
+            py: 1.3,
+            fontSize: "14px",
+          }}
+        >
+          Me contacter
+        </Button>
+
+        <Button
+          variant="outlined"
+          fullWidth
           href={personal.cvUrl}
           target="_blank"
           rel="noopener noreferrer"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px",
-            padding: "12px",
-            backgroundColor: "#586643",
-            color: "#fff",
+          startIcon={<FileDownloadOutlinedIcon />}
+          sx={{
             borderRadius: "10px",
-            fontFamily: "'Outfit', sans-serif",
-            fontWeight: 600,
+            py: 1.3,
             fontSize: "14px",
-            textDecoration: "none",
-            width: "100%",
+            borderColor: "divider",
+            color: "text.primary",
+            "&:hover": {
+              borderColor: accent,
+              color: accent,
+              backgroundColor: accentBg,
+            },
           }}
         >
-          <FileDown size={16} />
           Télécharger CV
-        </a>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "6px",
-            marginTop: "16px",
-            color: "#9CA3AF",
-            fontSize: "11px",
-            fontFamily: "'JetBrains Mono', monospace",
-          }}
-        >
-          <Terminal size={12} />
-          {personal.name.toLowerCase().replace(" ", "_")}
-        </div>
-      </div>
+        </Button>
+      </Box>
     </Drawer>
   );
 }

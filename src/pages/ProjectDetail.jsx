@@ -1,64 +1,70 @@
 import { useParams, Link, Navigate } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import {
-  ArrowLeft,
-  Database,
-  AlertTriangle,
-  Lightbulb,
-  ChevronRight,
-  CheckCircle2,
-  ArrowUpRight,
-  Layers,
-  GitBranch,
-} from "lucide-react";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import Box from "@mui/material/Box";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CardActionArea from "@mui/material/CardActionArea";
+import Paper from "@mui/material/Paper";
+import Chip from "@mui/material/Chip";
+import Button from "@mui/material/Button";
+import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
+import Collapse from "@mui/material/Collapse";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import WarningAmberIcon from "@mui/icons-material/WarningAmber";
+import TipsAndUpdatesOutlinedIcon from "@mui/icons-material/TipsAndUpdatesOutlined";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import StorageOutlinedIcon from "@mui/icons-material/StorageOutlined";
+import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined";
+import LayersOutlinedIcon from "@mui/icons-material/LayersOutlined";
+import TerminalOutlinedIcon from "@mui/icons-material/TerminalOutlined";
 import { GithubIcon } from "../components/ui/Icons";
 import { projects } from "../data/projects";
+import { accent, accentBg, accentBorder } from "../theme/muiTheme";
 
 function FadeIn({ children, delay = 0 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.5, delay, ease: "easeOut" }}
+      transition={{ duration: 0.45, delay, ease: "easeOut" }}
     >
       {children}
     </motion.div>
   );
 }
 
-function SectionLabel({ icon: Icon, label, color = "#586643" }) {
+function SectionLabel({ icon: Icon, label, color = accent }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "16px" }}>
-      <div
-        style={{
-          width: "36px",
-          height: "36px",
+    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 2 }}>
+      <Box
+        sx={{
+          width: 32,
+          height: 32,
           borderRadius: "8px",
           backgroundColor: `${color}12`,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           color: color,
-          flexShrink: 0,
         }}
       >
-        <Icon size={18} />
-      </div>
-      <span
-        style={{
-          fontFamily: "'JetBrains Mono', monospace",
-          fontSize: "11px",
-          fontWeight: 600,
-          color: color,
-          textTransform: "uppercase",
-          letterSpacing: "0.1em",
-        }}
+        <Icon sx={{ fontSize: 16 }} />
+      </Box>
+      <Typography
+        variant="subtitle2"
+        sx={{ color: color, fontSize: "11px" }}
       >
         {label}
-      </span>
-    </div>
+      </Typography>
+    </Box>
   );
 }
 
@@ -66,6 +72,7 @@ export default function ProjectDetail() {
   const { id } = useParams();
   const project = projects.find((p) => p.id === id);
   const [openDecision, setOpenDecision] = useState(null);
+  const [activeStep, setActiveStep] = useState(0);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -73,625 +80,610 @@ export default function ProjectDetail() {
 
   if (!project) return <Navigate to="/" replace />;
 
+  const currentIndex = projects.findIndex((p) => p.id === id);
+  const nextProject = projects[(currentIndex + 1) % projects.length];
+
   return (
-    <article
-      style={{ paddingTop: "72px" }}
-      itemScope
-      itemType="https://schema.org/CreativeWork"
-    >
-      {/* ═══════════════════════════════════════════
-          HERO HEADER
-          ═══════════════════════════════════════════ */}
-      <section
-        style={{
-          backgroundColor: "#0F1410",
-          color: "#fff",
-          padding: "64px 0 72px",
+    <Box component="article" sx={{ pt: "80px" }}>
+      {/* ═════════════════════════════════════════
+          HERO — Light with subtle bg
+          ═════════════════════════════════════════ */}
+      <Box
+        sx={{
+          py: { xs: 5, md: 7 },
           position: "relative",
           overflow: "hidden",
         }}
       >
-        {/* Grid bg */}
-        <div
-          style={{
+        {/* Subtle gradient background */}
+        <Box
+          sx={{
             position: "absolute",
             inset: 0,
-            backgroundImage:
-              "linear-gradient(rgba(88,102,67,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(88,102,67,0.04) 1px, transparent 1px)",
-            backgroundSize: "60px 60px",
+            background: `linear-gradient(135deg, #f4f6f0 0%, #FAFAFA 40%, #fff 70%, #f4f6f0 100%)`,
+            zIndex: 0,
           }}
         />
-        {/* Color orb */}
-        <div
-          style={{
+        {/* Dots pattern overlay */}
+        <Box
+          className="dots-pattern"
+          sx={{
             position: "absolute",
-            top: "-50px",
-            right: "-100px",
-            width: "500px",
-            height: "500px",
-            borderRadius: "50%",
-            backgroundColor: `${project.color}08`,
-            filter: "blur(80px)",
+            inset: 0,
+            opacity: 0.5,
+            zIndex: 0,
           }}
         />
 
-        <div style={{ maxWidth: "960px", margin: "0 auto", padding: "0 32px", position: "relative" }}>
+        <Container maxWidth="lg" sx={{ position: "relative", zIndex: 1 }}>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
             {/* Back link */}
-            <Link
+            <Button
+              component={Link}
               to="/"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-                color: "#9CA3AF",
+              variant="text"
+              startIcon={<ArrowBackIcon sx={{ fontSize: 14 }} />}
+              sx={{
+                color: "text.secondary",
                 fontSize: "13px",
-                fontFamily: "'Outfit', sans-serif",
-                fontWeight: 500,
-                textDecoration: "none",
-                marginBottom: "32px",
-                transition: "color 0.2s",
+                mb: 3,
+                "&:hover": { color: "primary.main" },
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = "#fff"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = "#9CA3AF"; }}
             >
-              <ArrowLeft size={14} />
               Retour au portfolio
-            </Link>
+            </Button>
 
-            {/* Case study label */}
-            <div
-              style={{
-                display: "inline-flex",
+            {/* 2-column hero */}
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: { xs: "1fr", md: "1.3fr 1fr" },
+                gap: { xs: 3, md: 5 },
                 alignItems: "center",
-                gap: "6px",
-                padding: "4px 12px",
-                borderRadius: "6px",
-                backgroundColor: `${project.color}20`,
-                marginBottom: "16px",
               }}
             >
-              <Layers size={12} style={{ color: project.color }} />
-              <span
-                style={{
-                  fontFamily: "'JetBrains Mono', monospace",
-                  fontSize: "11px",
-                  fontWeight: 600,
-                  color: project.color,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.08em",
-                }}
-              >
-                Case Study
-              </span>
-            </div>
+              {/* Left: title block */}
+              <Box>
+                <Chip
+                  icon={<LayersOutlinedIcon sx={{ fontSize: 13, color: `${project.color} !important` }} />}
+                  label="Case Study"
+                  size="small"
+                  sx={{
+                    mb: 2,
+                    backgroundColor: `${project.color}12`,
+                    color: project.color,
+                    border: `1px solid ${project.color}30`,
+                    fontSize: "10px",
+                    fontWeight: 600,
+                    textTransform: "uppercase",
+                    letterSpacing: "0.08em",
+                  }}
+                />
 
-            {/* Title */}
-            <h1
-              itemProp="name"
-              style={{
-                fontFamily: "'Outfit', sans-serif",
-                fontWeight: 800,
-                fontSize: "clamp(2rem, 5vw, 3rem)",
-                lineHeight: 1.1,
-                letterSpacing: "-0.03em",
-                marginBottom: "8px",
-              }}
-            >
-              {project.title}
-            </h1>
+                <Typography
+                  variant="h1"
+                  sx={{ fontSize: { xs: "1.8rem", sm: "2.2rem", md: "2.6rem" }, mb: 1 }}
+                >
+                  {project.title}
+                </Typography>
 
-            <p
-              itemProp="description"
-              style={{
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: "14px",
-                color: "#9CA3AF",
-                maxWidth: "600px",
-                marginBottom: "32px",
-              }}
-            >
-              {project.subtitle}
-            </p>
-
-            {/* Metrics */}
-            <div
-              className="grid grid-cols-2 sm:grid-cols-4"
-              style={{
-                borderRadius: "14px",
-                overflow: "hidden",
-                border: "1px solid #2D332D",
-                marginBottom: "28px",
-              }}
-            >
-              {project.metrics.map((m, i) => (
-                <div
-                  key={m.label}
-                  style={{
-                    padding: "20px",
-                    textAlign: "center",
-                    backgroundColor: "#1A1F1A",
-                    borderRight: i < project.metrics.length - 1 ? "1px solid #2D332D" : "none",
+                <Typography
+                  sx={{
+                    color: "text.secondary",
+                    fontSize: "14px",
+                    fontWeight: 400,
+                    mb: 3,
+                    maxWidth: "500px",
+                    lineHeight: 1.7,
                   }}
                 >
-                  <p
-                    style={{
-                      fontFamily: "'Outfit', sans-serif",
-                      fontWeight: 700,
-                      fontSize: "1.6rem",
-                      color: project.color,
-                      lineHeight: 1,
-                      marginBottom: "4px",
-                    }}
-                  >
-                    {m.value}
-                  </p>
-                  <p
-                    style={{
-                      fontFamily: "'JetBrains Mono', monospace",
-                      fontSize: "10px",
-                      color: "#6B7280",
-                      textTransform: "uppercase",
-                      letterSpacing: "0.05em",
-                    }}
-                  >
-                    {m.label}
-                  </p>
-                </div>
-              ))}
-            </div>
+                  {project.subtitle}
+                </Typography>
 
-            {/* GitHub CTA */}
-            <a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "8px",
-                padding: "12px 24px",
-                backgroundColor: "#fff",
-                color: "#1A1A1A",
-                borderRadius: "10px",
-                fontFamily: "'Outfit', sans-serif",
-                fontWeight: 600,
-                fontSize: "13px",
-                textDecoration: "none",
-                transition: "all 0.3s",
-              }}
-              className="hover:shadow-lg"
-            >
-              <GithubIcon size={16} />
-              Code source
-              <ArrowUpRight size={14} style={{ color: "#9CA3AF" }} />
-            </a>
+                {/* Tags inline */}
+                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.8, mb: 3 }}>
+                  {project.tags.slice(0, 5).map((tag) => (
+                    <Chip key={tag} label={tag} size="small" variant="outlined" sx={{ fontSize: "11px", height: 26 }} />
+                  ))}
+                </Box>
+
+                {/* GitHub CTA */}
+                <Button
+                  variant="outlined"
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  startIcon={<GithubIcon size={15} />}
+                  endIcon={<OpenInNewIcon sx={{ fontSize: 13 }} />}
+                  sx={{
+                    borderRadius: "10px",
+                    px: 3,
+                    py: 1.2,
+                    fontSize: "13px",
+                    borderColor: "divider",
+                    color: "text.primary",
+                    "&:hover": {
+                      borderColor: accent,
+                      color: accent,
+                      backgroundColor: accentBg,
+                    },
+                  }}
+                >
+                  Code source
+                </Button>
+              </Box>
+
+              {/* Right: metrics card */}
+              <Paper
+                variant="outlined"
+                sx={{ borderRadius: "16px", overflow: "hidden" }}
+              >
+                <Box
+                  sx={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(2, 1fr)",
+                  }}
+                >
+                  {project.metrics.map((m, i) => (
+                    <Box
+                      key={m.label}
+                      sx={{
+                        py: 3,
+                        px: 2.5,
+                        textAlign: "center",
+                        borderRight: i % 2 === 0 ? "1px solid" : "none",
+                        borderBottom: i < 2 ? "1px solid" : "none",
+                        borderColor: "divider",
+                        transition: "background-color 0.2s",
+                        "&:hover": { backgroundColor: "#FAFAFA" },
+                      }}
+                    >
+                      <Typography
+                        variant="h3"
+                        sx={{ fontSize: "1.5rem", color: project.color, lineHeight: 1, mb: 0.5 }}
+                      >
+                        {m.value}
+                      </Typography>
+                      <Typography variant="caption" sx={{ color: "text.disabled", fontSize: "10px" }}>
+                        {m.label}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Box>
+              </Paper>
+            </Box>
           </motion.div>
-        </div>
-      </section>
+        </Container>
+      </Box>
 
-      {/* ═══════════════════════════════════════════
-          MAIN CONTENT
-          ═══════════════════════════════════════════ */}
-      <div style={{ maxWidth: "960px", margin: "0 auto", padding: "64px 32px" }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: "64px" }}>
+      {/* ═════════════════════════════════════════
+          CONTENT
+          ═════════════════════════════════════════ */}
+      <Box
+        sx={{
+          py: { xs: 6, md: 8 },
+          backgroundColor: "#fff",
+          position: "relative",
+        }}
+      >
+        <Container maxWidth="lg">
+          <Box sx={{ maxWidth: "860px", mx: "auto", display: "flex", flexDirection: "column", gap: 7 }}>
 
           {/* ── Problématique ── */}
           <FadeIn>
-            <SectionLabel icon={AlertTriangle} label="Problématique" color="#DC2626" />
-            <div
-              style={{
-                padding: "24px 28px",
+            <SectionLabel icon={WarningAmberIcon} label="Problématique" color="#DC2626" />
+            <Card
+              variant="outlined"
+              sx={{
                 borderRadius: "14px",
                 borderLeft: "3px solid #DC2626",
                 backgroundColor: "#FEF2F2",
+                borderColor: "#FECACA",
               }}
             >
-              <p style={{ fontSize: "1.05rem", color: "#374151", lineHeight: 1.75 }}>
-                {project.problemStatement}
-              </p>
-            </div>
+              <CardContent sx={{ p: 3 }}>
+                <Typography sx={{ fontSize: "0.95rem", color: "#374151", lineHeight: 1.8 }}>
+                  {project.problemStatement}
+                </Typography>
+              </CardContent>
+            </Card>
           </FadeIn>
 
           {/* ── Solution ── */}
           <FadeIn>
-            <SectionLabel icon={Lightbulb} label="Solution" color="#586643" />
-            <div
-              style={{
-                padding: "24px 28px",
+            <SectionLabel icon={TipsAndUpdatesOutlinedIcon} label="Solution" />
+            <Card
+              variant="outlined"
+              sx={{
                 borderRadius: "14px",
-                borderLeft: "3px solid #586643",
-                backgroundColor: "#f4f6f0",
+                borderLeft: `3px solid ${accent}`,
+                backgroundColor: accentBg,
+                borderColor: accentBorder,
               }}
             >
-              <p style={{ fontSize: "1.05rem", color: "#374151", lineHeight: 1.75 }}>
-                {project.solution}
-              </p>
-            </div>
+              <CardContent sx={{ p: 3 }}>
+                <Typography sx={{ fontSize: "0.95rem", color: "#374151", lineHeight: 1.8 }}>
+                  {project.solution}
+                </Typography>
+              </CardContent>
+            </Card>
           </FadeIn>
 
           {/* ── Impact ── */}
           <FadeIn>
-            <SectionLabel icon={CheckCircle2} label="Impact & Résultats" />
-            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+            <SectionLabel icon={CheckCircleOutlineIcon} label="Impact & Résultats" />
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
               {project.impact.map((item, i) => (
-                <div
+                <Card
                   key={i}
-                  style={{
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: "12px",
-                    padding: "16px 20px",
+                  variant="outlined"
+                  sx={{
                     borderRadius: "12px",
-                    border: "1px solid #E5E7EB",
-                    backgroundColor: "#fff",
                     transition: "all 0.2s",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = "rgba(88,102,67,0.25)";
-                    e.currentTarget.style.backgroundColor = "#f4f6f0";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor = "#E5E7EB";
-                    e.currentTarget.style.backgroundColor = "#fff";
+                    "&:hover": {
+                      borderColor: accentBorder,
+                      backgroundColor: accentBg,
+                    },
                   }}
                 >
-                  <CheckCircle2 size={16} style={{ color: "#586643", flexShrink: 0, marginTop: "2px" }} />
-                  <p style={{ fontSize: "0.9rem", color: "#374151", lineHeight: 1.6 }}>{item}</p>
-                </div>
+                  <CardContent sx={{ p: 2, display: "flex", alignItems: "flex-start", gap: 1.5, "&:last-child": { pb: 2 } }}>
+                    <CheckCircleOutlineIcon sx={{ fontSize: 16, color: accent, mt: 0.3, flexShrink: 0 }} />
+                    <Typography variant="body2" sx={{ color: "text.secondary", lineHeight: 1.65 }}>
+                      {item}
+                    </Typography>
+                  </CardContent>
+                </Card>
               ))}
-            </div>
+            </Box>
           </FadeIn>
 
-          {/* ── Data source ── */}
+          {/* ── Data Source ── */}
           <FadeIn>
-            <div
-              style={{
+            <Paper
+              variant="outlined"
+              sx={{
+                borderRadius: "12px",
+                p: 2.5,
                 display: "flex",
                 alignItems: "center",
-                gap: "14px",
-                padding: "20px 24px",
-                borderRadius: "12px",
-                border: "1px solid #E5E7EB",
-                backgroundColor: "#fff",
+                gap: 2,
               }}
             >
-              <Database size={20} style={{ color: "#586643", flexShrink: 0 }} />
-              <div>
-                <p
-                  style={{
-                    fontFamily: "'JetBrains Mono', monospace",
-                    fontSize: "10px",
-                    color: "#586643",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.1em",
-                    marginBottom: "2px",
-                  }}
-                >
+              <StorageOutlinedIcon sx={{ color: accent, fontSize: 22 }} />
+              <Box>
+                <Typography variant="overline" sx={{ color: "primary.main", fontSize: "10px" }}>
                   Source des données
-                </p>
-                <p style={{ fontSize: "0.9rem", color: "#6B7280" }}>
+                </Typography>
+                <Typography variant="body2" sx={{ color: "text.secondary" }}>
                   {project.dataSource}
-                </p>
-              </div>
-            </div>
+                </Typography>
+              </Box>
+            </Paper>
           </FadeIn>
 
-          {/* ── Pipeline ETL ── */}
+          {/* ── Pipeline ETL — selectable cards ── */}
           <FadeIn>
-            <SectionLabel icon={GitBranch} label="Pipeline ETL" />
-            <div style={{ display: "flex", flexDirection: "column", gap: "0" }}>
-              {project.steps.map((step, i) => {
-                const isLast = i === project.steps.length - 1;
-                return (
-                  <div key={step.name} style={{ display: "flex", gap: "16px" }}>
-                    {/* Left: number + connector */}
-                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                      <div
-                        style={{
-                          width: "36px",
-                          height: "36px",
-                          borderRadius: "10px",
-                          backgroundColor: "#586643",
-                          color: "#fff",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          fontFamily: "'Outfit', sans-serif",
-                          fontWeight: 700,
-                          fontSize: "13px",
-                          flexShrink: 0,
+            <SectionLabel icon={AccountTreeOutlinedIcon} label="Pipeline ETL" />
+
+            {/* Step selector */}
+            <Box sx={{ display: "flex", gap: 1, mb: 2.5, overflowX: "auto", pb: 1, "&::-webkit-scrollbar": { display: "none" }, scrollbarWidth: "none" }}>
+              {project.steps.map((step, i) => (
+                <Card
+                  key={step.name}
+                  sx={{
+                    minWidth: "120px",
+                    flex: "0 0 auto",
+                    borderRadius: "12px",
+                    border: "1px solid",
+                    borderColor: activeStep === i ? accent : "divider",
+                    backgroundColor: activeStep === i ? accentBg : "#fff",
+                    boxShadow: activeStep === i ? `0 2px 8px rgba(88,102,67,0.1)` : "none",
+                    transition: "all 0.25s ease",
+                  }}
+                >
+                  <CardActionArea onClick={() => setActiveStep(i)} sx={{ p: 0 }}>
+                    <CardContent sx={{ p: 2, "&:last-child": { pb: 2 } }}>
+                      <Typography
+                        sx={{
+                          fontFamily: "'JetBrains Mono', monospace",
+                          fontSize: "10px",
+                          color: activeStep === i ? accent : "text.disabled",
+                          fontWeight: 600,
+                          mb: 0.5,
                         }}
                       >
-                        {i + 1}
-                      </div>
-                      {!isLast && (
-                        <div style={{ width: "2px", flex: 1, backgroundColor: "#cdd7bc", minHeight: "16px" }} />
-                      )}
-                    </div>
-
-                    {/* Right: content */}
-                    <div
-                      style={{
-                        flex: 1,
-                        padding: "16px 20px",
-                        borderRadius: "12px",
-                        border: "1px solid #E5E7EB",
-                        backgroundColor: "#fff",
-                        marginBottom: isLast ? 0 : "12px",
-                        transition: "all 0.2s",
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.borderColor = "rgba(88,102,67,0.2)";
-                        e.currentTarget.style.boxShadow = "0 2px 12px rgba(88,102,67,0.04)";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.borderColor = "#E5E7EB";
-                        e.currentTarget.style.boxShadow = "none";
-                      }}
-                    >
-                      <h3
-                        style={{
-                          fontFamily: "'Outfit', sans-serif",
-                          fontWeight: 700,
-                          fontSize: "0.95rem",
-                          color: "#1A1A1A",
-                          marginBottom: "4px",
+                        0{i + 1}
+                      </Typography>
+                      <Typography
+                        sx={{
+                          fontWeight: activeStep === i ? 600 : 500,
+                          fontSize: "0.82rem",
+                          color: activeStep === i ? "text.primary" : "text.secondary",
                         }}
                       >
                         {step.name}
-                      </h3>
-                      <p style={{ fontSize: "0.85rem", color: "#6B7280", lineHeight: 1.7 }}>
-                        {step.description}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                      </Typography>
+                    </CardContent>
+                  </CardActionArea>
+                </Card>
+              ))}
+            </Box>
+
+            {/* Step detail */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeStep}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+              >
+                <Card
+                  variant="outlined"
+                  sx={{ borderRadius: "14px", borderColor: accentBorder, overflow: "hidden" }}
+                >
+                  <Box sx={{ height: 3, backgroundColor: accent }} />
+                  <CardContent sx={{ p: 3 }}>
+                    <Typography variant="h6" sx={{ fontSize: "1rem", mb: 1.5 }}>
+                      {project.steps[activeStep].name}
+                    </Typography>
+                    <Typography variant="body2" sx={{ color: "text.secondary", lineHeight: 1.8 }}>
+                      {project.steps[activeStep].description}
+                    </Typography>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </AnimatePresence>
           </FadeIn>
 
           {/* ── Architecture ── */}
           <FadeIn>
-            <SectionLabel icon={Layers} label="Architecture" />
-            <div
-              style={{
-                backgroundColor: "#0F1410",
+            <SectionLabel icon={LayersOutlinedIcon} label="Architecture" />
+            <Paper
+              variant="outlined"
+              sx={{
                 borderRadius: "14px",
-                padding: "28px 32px",
+                p: 3,
+                backgroundColor: "#FAFAFA",
                 overflow: "auto",
-                border: "1px solid #2D332D",
               }}
             >
-              <pre
-                style={{
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
+                <TerminalOutlinedIcon sx={{ fontSize: 14, color: accent }} />
+                <Typography variant="overline" sx={{ color: accent, fontSize: "10px" }}>
+                  architecture.txt
+                </Typography>
+              </Box>
+              <Box
+                component="pre"
+                sx={{
                   fontFamily: "'JetBrains Mono', monospace",
-                  fontSize: "12px",
+                  fontSize: { xs: "10px", md: "12px" },
                   lineHeight: 1.8,
-                  color: "#86efac",
+                  color: "text.secondary",
                   whiteSpace: "pre",
-                  margin: 0,
+                  m: 0,
                 }}
               >
                 {project.architectureDiagram}
-              </pre>
-            </div>
+              </Box>
+            </Paper>
           </FadeIn>
 
-          {/* ── Décisions de conception ── */}
+          {/* ── Design Decisions — collapsible ── */}
           <FadeIn>
-            <SectionLabel icon={Lightbulb} label="Décisions de conception" />
-            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+            <SectionLabel icon={TipsAndUpdatesOutlinedIcon} label="Décisions de conception" />
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
               {project.designDecisions.map((dd, i) => (
-                <div
+                <Card
                   key={i}
-                  style={{
+                  variant="outlined"
+                  sx={{
                     borderRadius: "12px",
-                    border: "1px solid #E5E7EB",
-                    backgroundColor: "#fff",
-                    overflow: "hidden",
-                    transition: "border-color 0.2s",
-                    borderColor: openDecision === i ? "rgba(88,102,67,0.3)" : "#E5E7EB",
+                    borderColor: openDecision === i ? accentBorder : "divider",
+                    backgroundColor: openDecision === i ? "#fff" : "#FAFAFA",
+                    transition: "all 0.25s",
                   }}
                 >
-                  <button
+                  <CardActionArea
                     onClick={() => setOpenDecision(openDecision === i ? null : i)}
-                    style={{
-                      width: "100%",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "12px",
-                      padding: "16px 20px",
-                      background: "none",
-                      border: "none",
-                      cursor: "pointer",
-                      textAlign: "left",
-                      transition: "background-color 0.2s",
-                    }}
-                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "#FAFAFA"; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; }}
+                    disableRipple
+                    sx={{ p: 0 }}
                   >
-                    <ChevronRight
-                      size={14}
-                      style={{
-                        color: "#586643",
-                        flexShrink: 0,
-                        transform: openDecision === i ? "rotate(90deg)" : "rotate(0deg)",
-                        transition: "transform 0.25s",
-                      }}
-                    />
-                    <span
-                      style={{
-                        fontFamily: "'Outfit', sans-serif",
-                        fontWeight: 600,
-                        fontSize: "0.9rem",
-                        color: "#1A1A1A",
+                    <CardContent
+                      sx={{
+                        p: 2.5,
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1.5,
+                        "&:last-child": { pb: 2.5 },
                       }}
                     >
-                      {dd.question}
-                    </span>
-                  </button>
+                      <Box
+                        sx={{
+                          width: 28,
+                          height: 28,
+                          borderRadius: "7px",
+                          backgroundColor: openDecision === i ? accent : "#F3F4F6",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          color: openDecision === i ? "#fff" : "text.disabled",
+                          flexShrink: 0,
+                          transition: "all 0.25s",
+                        }}
+                      >
+                        <ExpandMoreIcon
+                          sx={{
+                            fontSize: 16,
+                            transform: openDecision === i ? "rotate(180deg)" : "rotate(0deg)",
+                            transition: "transform 0.25s",
+                          }}
+                        />
+                      </Box>
+                      <Typography sx={{ fontWeight: 600, fontSize: "0.88rem", flex: 1 }}>
+                        {dd.question}
+                      </Typography>
+                    </CardContent>
+                  </CardActionArea>
 
-                  {openDecision === i && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      transition={{ duration: 0.25 }}
-                      style={{ overflow: "hidden" }}
-                    >
-                      <div style={{ padding: "0 20px 16px 46px" }}>
-                        <p style={{ fontSize: "0.85rem", color: "#6B7280", lineHeight: 1.75 }}>
-                          {dd.answer}
-                        </p>
-                      </div>
-                    </motion.div>
-                  )}
-                </div>
+                  <Collapse in={openDecision === i}>
+                    <Box sx={{ px: 2.5, pb: 2.5, pl: 7 }}>
+                      <Typography variant="body2" sx={{ color: "text.secondary", lineHeight: 1.8 }}>
+                        {dd.answer}
+                      </Typography>
+                    </Box>
+                  </Collapse>
+                </Card>
               ))}
-            </div>
+            </Box>
           </FadeIn>
 
           {/* ── Insights ── */}
           <FadeIn>
-            <SectionLabel icon={Lightbulb} label="Insights & Décisions Data" color="#D97706" />
-            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+            <SectionLabel icon={TipsAndUpdatesOutlinedIcon} label="Insights & Décisions Data" color="#D97706" />
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
               {project.insights.map((insight, i) => (
-                <div
+                <Card
                   key={i}
-                  style={{
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: "12px",
-                    padding: "16px 20px",
+                  variant="outlined"
+                  sx={{
                     borderRadius: "12px",
                     borderLeft: "3px solid #F59E0B",
                     backgroundColor: "#FFFBEB",
+                    borderColor: "#FDE68A",
                   }}
                 >
-                  <Lightbulb size={14} style={{ color: "#D97706", flexShrink: 0, marginTop: "3px" }} />
-                  <p style={{ fontSize: "0.85rem", color: "#374151", lineHeight: 1.65 }}>{insight}</p>
-                </div>
+                  <CardContent sx={{ p: 2, display: "flex", alignItems: "flex-start", gap: 1.5, "&:last-child": { pb: 2 } }}>
+                    <TipsAndUpdatesOutlinedIcon sx={{ fontSize: 15, color: "#D97706", mt: 0.2, flexShrink: 0 }} />
+                    <Typography variant="body2" sx={{ color: "#374151", lineHeight: 1.7 }}>
+                      {insight}
+                    </Typography>
+                  </CardContent>
+                </Card>
               ))}
-            </div>
+            </Box>
           </FadeIn>
 
           {/* ── Stack technique ── */}
           <FadeIn>
-            <h3
-              style={{
-                fontFamily: "'Outfit', sans-serif",
-                fontWeight: 700,
-                fontSize: "1.1rem",
-                color: "#1A1A1A",
-                marginBottom: "16px",
-              }}
-            >
+            <Typography variant="h6" sx={{ fontSize: "1rem", mb: 2 }}>
               Stack technique
-            </h3>
-            <div className="flex flex-wrap gap-2">
+            </Typography>
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
               {project.techStack.map((tech) => (
-                <span
+                <Chip
                   key={tech}
-                  style={{
-                    padding: "6px 14px",
-                    fontSize: "12px",
-                    fontFamily: "'JetBrains Mono', monospace",
-                    fontWeight: 500,
-                    backgroundColor: "#f4f6f0",
-                    color: "#586643",
-                    borderRadius: "8px",
-                    border: "1px solid #cdd7bc",
+                  label={tech}
+                  size="small"
+                  sx={{
+                    height: 28,
+                    transition: "all 0.2s",
+                    "&:hover": {
+                      backgroundColor: accent,
+                      color: "#fff",
+                      borderColor: accent,
+                    },
                   }}
-                >
-                  {tech}
-                </span>
+                />
               ))}
-            </div>
+            </Box>
           </FadeIn>
 
           {/* ── Bottom CTA ── */}
           <FadeIn>
-            <div
-              className="flex flex-col sm:flex-row items-center justify-between gap-6"
-              style={{
-                padding: "28px 32px",
+            <Paper
+              variant="outlined"
+              sx={{
                 borderRadius: "16px",
-                backgroundColor: "#0F1410",
-                border: "1px solid #2D332D",
+                p: 3.5,
+                display: "flex",
+                flexDirection: { xs: "column", sm: "row" },
+                alignItems: { xs: "flex-start", sm: "center" },
+                justifyContent: "space-between",
+                gap: 2,
               }}
             >
-              <div>
-                <h3
-                  style={{
-                    fontFamily: "'Outfit', sans-serif",
-                    fontWeight: 700,
-                    fontSize: "1.15rem",
-                    color: "#fff",
-                    marginBottom: "4px",
-                  }}
-                >
+              <Box>
+                <Typography variant="h6" sx={{ fontSize: "1rem", mb: 0.5 }}>
                   Voir le code complet
-                </h3>
-                <p style={{ fontSize: "0.85rem", color: "#6B7280" }}>
+                </Typography>
+                <Typography variant="body2" sx={{ color: "text.secondary" }}>
                   Pipeline ETL, tests, DAGs Airflow — tout est open source.
-                </p>
-              </div>
-              <a
+                </Typography>
+              </Box>
+              <Button
+                variant="outlined"
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  padding: "12px 24px",
-                  backgroundColor: "#fff",
-                  color: "#1A1A1A",
+                startIcon={<GithubIcon size={15} />}
+                endIcon={<OpenInNewIcon sx={{ fontSize: 13 }} />}
+                sx={{
                   borderRadius: "10px",
-                  fontFamily: "'Outfit', sans-serif",
-                  fontWeight: 600,
+                  px: 3,
+                  py: 1.2,
                   fontSize: "13px",
-                  textDecoration: "none",
-                  transition: "all 0.3s",
+                  whiteSpace: "nowrap",
                   flexShrink: 0,
+                  borderColor: "divider",
+                  color: "text.primary",
+                  "&:hover": {
+                    borderColor: accent,
+                    color: accent,
+                    backgroundColor: accentBg,
+                  },
                 }}
-                className="hover:shadow-lg"
               >
-                <GithubIcon size={16} />
                 GitHub
-                <ArrowUpRight size={14} style={{ color: "#9CA3AF" }} />
-              </a>
-            </div>
+              </Button>
+            </Paper>
           </FadeIn>
 
+          {/* ── Next project ── */}
+          {nextProject && nextProject.id !== project.id && (
+            <FadeIn>
+              <Box sx={{ textAlign: "center" }}>
+                <Typography variant="caption" sx={{ color: "text.disabled", display: "block", mb: 1 }}>
+                  Projet suivant
+                </Typography>
+                <Button
+                  component={Link}
+                  to={`/project/${nextProject.id}`}
+                  variant="text"
+                  color="primary"
+                  endIcon={<ArrowForwardIcon sx={{ fontSize: 14 }} />}
+                  sx={{ fontSize: "14px", fontWeight: 600 }}
+                >
+                  {nextProject.title}
+                </Button>
+              </Box>
+            </FadeIn>
+          )}
+
           {/* ── Back link ── */}
-          <div style={{ textAlign: "center", paddingTop: "16px" }}>
-            <Link
+          <Box sx={{ textAlign: "center", pt: 1 }}>
+            <Button
+              component={Link}
               to="/"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "8px",
-                fontFamily: "'Outfit', sans-serif",
-                fontWeight: 600,
+              variant="text"
+              startIcon={<ArrowBackIcon sx={{ fontSize: 14 }} />}
+              sx={{
+                color: "text.secondary",
                 fontSize: "13px",
-                color: "#586643",
-                textDecoration: "none",
-                transition: "gap 0.2s",
+                "&:hover": { color: "primary.main" },
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.gap = "12px"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.gap = "8px"; }}
             >
-              <ArrowLeft size={14} />
               Retour au portfolio
-            </Link>
-          </div>
-        </div>
-      </div>
-    </article>
+            </Button>
+          </Box>
+        </Box>
+        </Container>
+      </Box>
+    </Box>
   );
 }
