@@ -24,6 +24,8 @@ import StorageOutlinedIcon from "@mui/icons-material/StorageOutlined";
 import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined";
 import LayersOutlinedIcon from "@mui/icons-material/LayersOutlined";
 import TerminalOutlinedIcon from "@mui/icons-material/TerminalOutlined";
+import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
+import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
 import { GithubIcon } from "../components/ui/Icons";
 import { projects } from "../data/projects";
 import { accent, accentBg, accentBorder } from "../theme/muiTheme";
@@ -73,6 +75,7 @@ export default function ProjectDetail() {
   const project = projects.find((p) => p.id === id);
   const [openDecision, setOpenDecision] = useState(null);
   const [activeStep, setActiveStep] = useState(0);
+  const [selectedImage, setSelectedImage] = useState(0);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -191,30 +194,52 @@ export default function ProjectDetail() {
                   ))}
                 </Box>
 
-                {/* GitHub CTA */}
-                <Button
-                  variant="outlined"
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  startIcon={<GithubIcon size={15} />}
-                  endIcon={<OpenInNewIcon sx={{ fontSize: 13 }} />}
-                  sx={{
-                    borderRadius: "10px",
-                    px: 3,
-                    py: 1.2,
-                    fontSize: "13px",
-                    borderColor: "divider",
-                    color: "text.primary",
-                    "&:hover": {
-                      borderColor: accent,
-                      color: accent,
-                      backgroundColor: accentBg,
-                    },
-                  }}
-                >
-                  Code source
-                </Button>
+                {/* CTAs */}
+                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
+                  <Button
+                    variant="outlined"
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    startIcon={<GithubIcon size={15} />}
+                    endIcon={<OpenInNewIcon sx={{ fontSize: 13 }} />}
+                    sx={{
+                      borderRadius: "10px",
+                      px: 3,
+                      py: 1.2,
+                      fontSize: "13px",
+                      borderColor: "divider",
+                      color: "text.primary",
+                      "&:hover": {
+                        borderColor: accent,
+                        color: accent,
+                        backgroundColor: accentBg,
+                      },
+                    }}
+                  >
+                    Code source
+                  </Button>
+
+                  {project.dashboardUrl && (
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      href={project.dashboardUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      startIcon={<DashboardOutlinedIcon sx={{ fontSize: 15 }} />}
+                      endIcon={<OpenInNewIcon sx={{ fontSize: 13 }} />}
+                      sx={{
+                        borderRadius: "10px",
+                        px: 3,
+                        py: 1.2,
+                        fontSize: "13px",
+                      }}
+                    >
+                      Dashboard live
+                    </Button>
+                  )}
+                </Box>
               </Box>
 
               {/* Right: metrics card */}
@@ -340,6 +365,151 @@ export default function ProjectDetail() {
               ))}
             </Box>
           </FadeIn>
+
+          {/* ── Dashboard Interactif (Streamlit) ── */}
+          {project.dashboardUrl && (
+            <FadeIn>
+              <SectionLabel icon={DashboardOutlinedIcon} label="Dashboard interactif" />
+              <Card
+                variant="outlined"
+                sx={{ borderRadius: "16px", overflow: "hidden", borderColor: accentBorder }}
+              >
+                {/* Iframe */}
+                <Box
+                  sx={{
+                    width: "100%",
+                    height: { xs: "400px", sm: "500px", md: "600px" },
+                    position: "relative",
+                  }}
+                >
+                  <Box
+                    component="iframe"
+                    src={project.dashboardUrl}
+                    title={`Dashboard ${project.title}`}
+                    sx={{
+                      width: "100%",
+                      height: "100%",
+                      border: "none",
+                    }}
+                    loading="lazy"
+                    allow="fullscreen"
+                  />
+                </Box>
+
+                {/* Caption bar */}
+                <Box
+                  sx={{
+                    px: 3,
+                    py: 2,
+                    borderTop: "1px solid",
+                    borderColor: "divider",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    backgroundColor: "#FAFAFA",
+                  }}
+                >
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                    <Box
+                      sx={{
+                        width: 8, height: 8, borderRadius: "50%",
+                        backgroundColor: "#22c55e",
+                        animation: "pulse 2s infinite",
+                        "@keyframes pulse": { "0%, 100%": { opacity: 1 }, "50%": { opacity: 0.4 } },
+                      }}
+                    />
+                    <Typography variant="caption" sx={{ color: "text.secondary", fontSize: "11px" }}>
+                      Dashboard Streamlit — interactif, explorez les données en temps réel
+                    </Typography>
+                  </Box>
+                  <Button
+                    variant="text"
+                    size="small"
+                    href={project.dashboardUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    endIcon={<OpenInNewIcon sx={{ fontSize: 12 }} />}
+                    sx={{ fontSize: "11px", color: accent }}
+                  >
+                    Plein écran
+                  </Button>
+                </Box>
+              </Card>
+            </FadeIn>
+          )}
+
+          {/* ── Power BI Screenshots ── */}
+          {project.dashboardImages && project.dashboardImages.length > 0 && (
+            <FadeIn>
+              <SectionLabel icon={ImageOutlinedIcon} label="Dashboard Power BI" />
+
+              {/* Main image */}
+              <Card
+                variant="outlined"
+                sx={{ borderRadius: "16px", overflow: "hidden", mb: 2, borderColor: accentBorder }}
+              >
+                <Box
+                  component="img"
+                  src={project.dashboardImages[selectedImage].src}
+                  alt={project.dashboardImages[selectedImage].title}
+                  sx={{
+                    width: "100%",
+                    height: { xs: "220px", sm: "340px", md: "420px" },
+                    objectFit: "cover",
+                    objectPosition: "top center",
+                    display: "block",
+                  }}
+                />
+                <Box sx={{ px: 3, py: 2, borderTop: "1px solid", borderColor: "divider" }}>
+                  <Typography sx={{ fontWeight: 600, fontSize: "0.9rem", mb: 0.3 }}>
+                    {project.dashboardImages[selectedImage].title}
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: "text.secondary", fontSize: "0.82rem" }}>
+                    {project.dashboardImages[selectedImage].description}
+                  </Typography>
+                </Box>
+              </Card>
+
+              {/* Thumbnails selector */}
+              <Box sx={{ display: "flex", gap: 1.5 }}>
+                {project.dashboardImages.map((img, i) => (
+                  <Card
+                    key={i}
+                    sx={{
+                      flex: 1,
+                      borderRadius: "10px",
+                      border: "2px solid",
+                      borderColor: selectedImage === i ? accent : "divider",
+                      overflow: "hidden",
+                      cursor: "pointer",
+                      transition: "all 0.25s ease",
+                      opacity: selectedImage === i ? 1 : 0.6,
+                      "&:hover": { opacity: 1, borderColor: accentBorder },
+                    }}
+                    onClick={() => setSelectedImage(i)}
+                  >
+                    <Box
+                      component="img"
+                      src={img.src}
+                      alt={img.title}
+                      sx={{
+                        width: "100%",
+                        height: { xs: "50px", sm: "70px" },
+                        objectFit: "cover",
+                        objectPosition: "top center",
+                        display: "block",
+                      }}
+                    />
+                    <Box sx={{ px: 1.5, py: 1 }}>
+                      <Typography sx={{ fontSize: "10px", fontWeight: 600, color: selectedImage === i ? accent : "text.secondary" }}>
+                        {img.title}
+                      </Typography>
+                    </Box>
+                  </Card>
+                ))}
+              </Box>
+            </FadeIn>
+          )}
 
           {/* ── Data Source ── */}
           <FadeIn>

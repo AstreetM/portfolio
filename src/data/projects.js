@@ -4,7 +4,7 @@ export const projects = [
     title: "AdventureWorks DWH",
     subtitle: "Pipeline ETL End-to-End & Data Warehouse",
     shortDescription:
-      "Transformation d'une base transactionnelle de 70+ tables en un entrepôt décisionnel en étoile, orchestré par Apache Airflow.",
+      "Transformation d'une base transactionnelle de 70+ tables en un entrepôt décisionnel en étoile, orchestré par Apache Airflow. Dashboard analytique Power BI & Streamlit.",
     problemStatement:
       "Adventure Works Cycles, fabricant et distributeur de vélos, disposait d'une base OLTP de plus de 70 tables non optimisée pour l'analyse. Les équipes métier ne pouvaient pas répondre rapidement aux questions stratégiques sur les ventes, la performance produit ou la rentabilité par territoire.",
     solution:
@@ -13,7 +13,7 @@ export const projects = [
       "121 317 lignes de faits traitées avec intégrité référentielle garantie",
       "Pipeline automatisé via Airflow (exécution quotidienne à 6h00 UTC)",
       "34 tests unitaires couvrant validation, transformation et chargement",
-      "Temps de réponse analytique réduit : requêtes directes sur le star schema vs jointures complexes sur 70+ tables",
+      "Dashboard analytique 3 pages répondant à 5 axes métier",
     ],
     dataSource: "AdventureWorks2019 — Base de données exemple Microsoft SQL Server (OLTP)",
     steps: [
@@ -46,6 +46,8 @@ export const projects = [
       "Apache Airflow 2.x",
       "Docker / WSL2",
       "pytest",
+      "Power BI",
+      "Streamlit",
     ],
     insights: [
       "48% des clients n'ont pas d'adresse renseignée → décision de conserver avec fillna 'Unknown' plutôt que de rejeter",
@@ -59,8 +61,15 @@ export const projects = [
       { label: "Tests unitaires", value: "34" },
     ],
     githubUrl: "https://github.com/AstreetM/adventureworks-dwh",
-    tags: ["ETL", "Star Schema", "SCD2", "Airflow", "Python", "SQL Server"],
+    dashboardUrl: "https://adventureworks-dashboard.streamlit.app/",
+    tags: ["ETL", "Star Schema", "SCD2", "Airflow", "Python", "Power BI"],
     color: "#586643",
+    previewImage: "/ExecutiveSummary.png",
+    dashboardImages: [
+      { src: "/ExecutiveSummary.png", title: "Executive Summary", description: "KPIs globaux, évolution du CA, performance par territoire et répartition online/offline" },
+      { src: "/AnalyseProduitClient.png", title: "Produits & Clients", description: "Top 10 produits, quantités par catégorie, top clients et analyse CA vs Marge" },
+      { src: "/TerritoireOperations.png", title: "Territoire & Opérations", description: "Croissance YoY, CA par continent, délais d'expédition et taux de commandes en ligne" },
+    ],
     architectureDiagram: `AdventureWorks2019 (OLTP, 70+ tables)
     │
     │  7 vues SQL (couche d'extraction)
@@ -75,6 +84,9 @@ Pipeline ETL (Python)
     │
     ▼
 AdventureWorksDWH (Schéma en étoile)
+    │
+    ├──→ Power BI (Dashboard 3 pages)
+    └──→ Streamlit (Dashboard interactif live)
     │
     ▼
 Apache Airflow (orchestration quotidienne)`,
@@ -156,14 +168,7 @@ Apache Airflow (orchestration quotidienne)`,
       { label: "Taux rejet", value: "<0.01%" },
     ],
     githubUrl: "https://github.com/AstreetM/superstore-dwh",
-    tags: [
-      "ETL",
-      "Star Schema",
-      "SCD2",
-      "Airflow",
-      "Docker",
-      "Data Quality",
-    ],
+    tags: ["ETL", "Star Schema", "SCD2", "Airflow", "Docker", "Data Quality"],
     color: "#455234",
     architectureDiagram: `superstore.csv (51 290 lignes)
     │
