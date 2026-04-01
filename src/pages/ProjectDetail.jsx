@@ -26,6 +26,9 @@ import LayersOutlinedIcon from "@mui/icons-material/LayersOutlined";
 import TerminalOutlinedIcon from "@mui/icons-material/TerminalOutlined";
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
+import ZoomInIcon from "@mui/icons-material/ZoomIn";
+import Dialog from "@mui/material/Dialog";
+import DialogContent from "@mui/material/DialogContent";
 import { GithubIcon } from "../components/ui/Icons";
 import { projects } from "../data/projects";
 import { accent, accentBg, accentBorder } from "../theme/muiTheme";
@@ -76,6 +79,7 @@ export default function ProjectDetail() {
   const [openDecision, setOpenDecision] = useState(null);
   const [activeStep, setActiveStep] = useState(0);
   const [selectedImage, setSelectedImage] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -372,40 +376,75 @@ export default function ProjectDetail() {
               <SectionLabel icon={DashboardOutlinedIcon} label="Dashboard interactif" />
               <Card
                 variant="outlined"
-                sx={{ borderRadius: "16px", overflow: "hidden", borderColor: accentBorder }}
+                component="a"
+                href={project.dashboardUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                sx={{
+                  borderRadius: "16px",
+                  overflow: "hidden",
+                  borderColor: accentBorder,
+                  textDecoration: "none",
+                  color: "inherit",
+                  display: "block",
+                  cursor: "pointer",
+                  transition: "all 0.35s ease",
+                  "&:hover": {
+                    borderColor: accent,
+                    boxShadow: "0 8px 30px rgba(88,102,67,0.1)",
+                    "& .preview-overlay": { opacity: 1 },
+                    "& .preview-img": { transform: "scale(1.02)" },
+                  },
+                }}
               >
-                {/* Iframe */}
-                <Box
-                  sx={{
-                    width: "100%",
-                    height: { xs: "400px", sm: "500px", md: "600px" },
-                    position: "relative",
-                  }}
-                >
+                {/* Preview image with overlay */}
+                <Box sx={{ position: "relative", overflow: "hidden" }}>
                   <Box
-                    component="iframe"
-                    src={project.dashboardUrl}
-                    title={`Dashboard ${project.title}`}
+                    className="preview-img"
+                    component="img"
+                    src={project.previewImage}
+                    alt={`Dashboard ${project.title}`}
                     sx={{
                       width: "100%",
-                      height: "100%",
-                      border: "none",
+                      height: { xs: "200px", sm: "280px", md: "340px" },
+                      objectFit: "cover",
+                      objectPosition: "top center",
+                      display: "block",
+                      transition: "transform 0.5s ease",
                     }}
-                    loading="lazy"
-                    allow="fullscreen"
                   />
+                  {/* Hover overlay */}
+                  <Box
+                    className="preview-overlay"
+                    sx={{
+                      position: "absolute",
+                      inset: 0,
+                      backgroundColor: "rgba(88,102,67,0.85)",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 1.5,
+                      opacity: 0,
+                      transition: "opacity 0.3s ease",
+                    }}
+                  >
+                    <DashboardOutlinedIcon sx={{ fontSize: 36, color: "#fff" }} />
+                    <Typography sx={{ color: "#fff", fontWeight: 600, fontSize: "1rem" }}>
+                      Explorer le dashboard
+                    </Typography>
+                    <Typography sx={{ color: "rgba(255,255,255,0.7)", fontSize: "0.82rem" }}>
+                      Filtres interactifs · Graphiques dynamiques
+                    </Typography>
+                  </Box>
                 </Box>
 
                 {/* Caption bar */}
                 <Box
                   sx={{
-                    px: 3,
-                    py: 2,
-                    borderTop: "1px solid",
-                    borderColor: "divider",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
+                    px: 3, py: 2,
+                    borderTop: "1px solid", borderColor: "divider",
+                    display: "flex", alignItems: "center", justifyContent: "space-between",
                     backgroundColor: "#FAFAFA",
                   }}
                 >
@@ -419,53 +458,82 @@ export default function ProjectDetail() {
                       }}
                     />
                     <Typography variant="caption" sx={{ color: "text.secondary", fontSize: "11px" }}>
-                      Dashboard Streamlit — interactif, explorez les données en temps réel
+                      Dashboard Streamlit — cliquez pour explorer en temps réel
                     </Typography>
                   </Box>
-                  <Button
-                    variant="text"
-                    size="small"
-                    href={project.dashboardUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    endIcon={<OpenInNewIcon sx={{ fontSize: 12 }} />}
-                    sx={{ fontSize: "11px", color: accent }}
-                  >
-                    Plein écran
-                  </Button>
+                  <OpenInNewIcon sx={{ fontSize: 14, color: "text.disabled" }} />
                 </Box>
               </Card>
             </FadeIn>
           )}
 
-          {/* ── Power BI Screenshots ── */}
+          {/* ── Power BI Screenshots with Lightbox ── */}
           {project.dashboardImages && project.dashboardImages.length > 0 && (
             <FadeIn>
               <SectionLabel icon={ImageOutlinedIcon} label="Dashboard Power BI" />
 
-              {/* Main image */}
+              {/* Main image — clickable for zoom */}
               <Card
                 variant="outlined"
-                sx={{ borderRadius: "16px", overflow: "hidden", mb: 2, borderColor: accentBorder }}
+                sx={{
+                  borderRadius: "16px",
+                  overflow: "hidden",
+                  mb: 2,
+                  borderColor: accentBorder,
+                  cursor: "pointer",
+                  transition: "all 0.3s ease",
+                  "&:hover": {
+                    borderColor: accent,
+                    "& .zoom-icon": { opacity: 1 },
+                  },
+                }}
+                onClick={() => setLightboxOpen(true)}
               >
-                <Box
-                  component="img"
-                  src={project.dashboardImages[selectedImage].src}
-                  alt={project.dashboardImages[selectedImage].title}
-                  sx={{
-                    width: "100%",
-                    height: { xs: "220px", sm: "340px", md: "420px" },
-                    objectFit: "cover",
-                    objectPosition: "top center",
-                    display: "block",
-                  }}
-                />
-                <Box sx={{ px: 3, py: 2, borderTop: "1px solid", borderColor: "divider" }}>
-                  <Typography sx={{ fontWeight: 600, fontSize: "0.9rem", mb: 0.3 }}>
-                    {project.dashboardImages[selectedImage].title}
-                  </Typography>
-                  <Typography variant="body2" sx={{ color: "text.secondary", fontSize: "0.82rem" }}>
-                    {project.dashboardImages[selectedImage].description}
+                <Box sx={{ position: "relative" }}>
+                  <Box
+                    component="img"
+                    src={project.dashboardImages[selectedImage].src}
+                    alt={project.dashboardImages[selectedImage].title}
+                    sx={{
+                      width: "100%",
+                      height: { xs: "220px", sm: "340px", md: "420px" },
+                      objectFit: "cover",
+                      objectPosition: "top center",
+                      display: "block",
+                    }}
+                  />
+                  {/* Zoom icon overlay */}
+                  <Box
+                    className="zoom-icon"
+                    sx={{
+                      position: "absolute",
+                      top: 12,
+                      right: 12,
+                      width: 36,
+                      height: 36,
+                      borderRadius: "8px",
+                      backgroundColor: "rgba(0,0,0,0.5)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      opacity: 0,
+                      transition: "opacity 0.25s ease",
+                    }}
+                  >
+                    <ZoomInIcon sx={{ fontSize: 18, color: "#fff" }} />
+                  </Box>
+                </Box>
+                <Box sx={{ px: 3, py: 2, borderTop: "1px solid", borderColor: "divider", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <Box>
+                    <Typography sx={{ fontWeight: 600, fontSize: "0.9rem", mb: 0.3 }}>
+                      {project.dashboardImages[selectedImage].title}
+                    </Typography>
+                    <Typography variant="body2" sx={{ color: "text.secondary", fontSize: "0.82rem" }}>
+                      {project.dashboardImages[selectedImage].description}
+                    </Typography>
+                  </Box>
+                  <Typography variant="caption" sx={{ color: "text.disabled", fontSize: "10px", whiteSpace: "nowrap", ml: 2 }}>
+                    Cliquez pour agrandir
                   </Typography>
                 </Box>
               </Card>
@@ -508,6 +576,76 @@ export default function ProjectDetail() {
                   </Card>
                 ))}
               </Box>
+
+              {/* Lightbox Modal */}
+              <Dialog
+                open={lightboxOpen}
+                onClose={() => setLightboxOpen(false)}
+                maxWidth="xl"
+                PaperProps={{
+                  sx: {
+                    borderRadius: "12px",
+                    overflow: "hidden",
+                    backgroundColor: "#0F1410",
+                    maxWidth: "95vw",
+                    maxHeight: "95vh",
+                  },
+                }}
+              >
+                <DialogContent sx={{ p: 0, position: "relative" }}>
+                  <Box
+                    component="img"
+                    src={project.dashboardImages[selectedImage].src}
+                    alt={project.dashboardImages[selectedImage].title}
+                    sx={{
+                      width: "100%",
+                      maxHeight: "85vh",
+                      objectFit: "contain",
+                      display: "block",
+                    }}
+                  />
+                  {/* Bottom bar in lightbox */}
+                  <Box
+                    sx={{
+                      px: 3, py: 2,
+                      display: "flex", alignItems: "center", justifyContent: "space-between",
+                      backgroundColor: "#0F1410",
+                    }}
+                  >
+                    <Box>
+                      <Typography sx={{ color: "#fff", fontWeight: 600, fontSize: "0.9rem" }}>
+                        {project.dashboardImages[selectedImage].title}
+                      </Typography>
+                      <Typography sx={{ color: "#9CA3AF", fontSize: "0.8rem" }}>
+                        {project.dashboardImages[selectedImage].description}
+                      </Typography>
+                    </Box>
+                    {/* Nav buttons inside lightbox */}
+                    <Box sx={{ display: "flex", gap: 1 }}>
+                      {project.dashboardImages.map((_, i) => (
+                        <Box
+                          key={i}
+                          onClick={(e) => { e.stopPropagation(); setSelectedImage(i); }}
+                          sx={{
+                            width: 28, height: 28, borderRadius: "6px",
+                            border: "1px solid",
+                            borderColor: selectedImage === i ? accent : "#2D332D",
+                            backgroundColor: selectedImage === i ? accent : "transparent",
+                            color: selectedImage === i ? "#fff" : "#6B7280",
+                            display: "flex", alignItems: "center", justifyContent: "center",
+                            cursor: "pointer",
+                            fontSize: "11px", fontWeight: 600,
+                            transition: "all 0.2s",
+                            "&:hover": { borderColor: accent },
+                          }}
+                        >
+                          {i + 1}
+                        </Box>
+                      ))}
+                    </Box>
+                  </Box>
+                </DialogContent>
+              </Dialog>
             </FadeIn>
           )}
 
